@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SKYDIVE UI Automation Control Fixture</title>
+  <style>
+    body{font:16px system-ui;margin:24px;color:#172033}main{max-width:900px;margin:auto}fieldset{margin:16px 0;padding:16px;border:1px solid #9aa8bc;border-radius:8px}label{display:block;margin:12px 0}input,select,button{font:inherit;padding:8px}#rows{display:grid;gap:8px}.row{padding:12px;border:1px solid #ccd4df;border-radius:6px}.status{min-height:1.5em;color:#155e35}
+  </style>
+</head>
+<body>
+<main>
+  <h1>SKYDIVE UI Automation Control Fixture</h1>
+  <p>Local-only test window. No network requests, accounts, or external side effects.</p>
+  <fieldset>
+    <legend>Named controls</legend>
+    <label for="query">Search fixture records</label>
+    <input id="query" aria-label="Search fixture records" type="text">
+    <label for="notes">Notes field</label>
+    <textarea id="notes" aria-label="Notes field"></textarea>
+    <label for="category">Category</label>
+    <select id="category" aria-label="Category">
+      <option value="">Choose a category</option><option>Personal</option><option>Work</option><option>Archive</option>
+    </select>
+    <label><input id="include-archived" type="checkbox"> Include archived records</label>
+    <label for="fixture-file">Choose a harmless fixture file</label>
+    <input id="fixture-file" type="file" aria-label="Choose a harmless fixture file">
+    <button id="apply" type="button">Apply local changes</button>
+    <button id="load-delayed" type="button">Load delayed row</button>
+    <button id="reorder" type="button">Reorder rows</button>
+    <p id="status" class="status" role="status" aria-live="polite">Ready</p>
+  </fieldset>
+  <section aria-label="Fixture records">
+    <h2>Records</h2>
+    <div id="rows" role="table" aria-label="Fixture record table">
+      <div class="row" role="row" data-record="chen"><span role="cell">Alex Chen</span><span role="cell">QA record 1042</span></div>
+      <div class="row" role="row" data-record="cheng"><span role="cell">Alex Cheng</span><span role="cell">Design record 1048</span></div>
+      <div class="row" role="row" data-record="list-item"><span role="listitem">Quarterly archive item</span></div>
+      <div class="row" role="row" data-record="grid-cell"><span role="gridcell">Grid cell fixture</span></div>
+    </div>
+  </section>
+</main>
+<script>
+(() => {
+  const rows = document.querySelector('#rows');
+  const status = document.querySelector('#status');
+  document.querySelector('#apply').addEventListener('click', () => {
+    status.textContent = `Applied: ${document.querySelector('#query').value}|${document.querySelector('#category').value}|${document.querySelector('#include-archived').checked}`;
+  });
+  document.querySelector('#reorder').addEventListener('click', () => rows.append(...[...rows.children].reverse()));
+  document.querySelector('#load-delayed').addEventListener('click', () => {
+    status.textContent = 'Loading delayed row';
+    setTimeout(() => {
+      if (!document.querySelector('[data-record="delayed"]')) {
+        const row = document.createElement('div');
+        row.className = 'row'; row.setAttribute('role', 'row'); row.dataset.record = 'delayed';
+        row.textContent = 'Delayed loading completed'; rows.append(row);
+      }
+      status.textContent = 'Delayed row loaded';
+    }, 700);
+  });
+  window.fixtureState = () => ({
+    query: document.querySelector('#query').value,
+    category: document.querySelector('#category').value,
+    checked: document.querySelector('#include-archived').checked,
+    rows: [...rows.children].map(row => row.dataset.record),
+  });
+})();
+</script>
+</body>
+</html>
